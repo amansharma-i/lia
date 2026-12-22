@@ -14,9 +14,13 @@ import {
   LocationOn, AccessTime, Language as LanguageIcon, AttachMoney,
   NotificationsActive, NotificationsOff,
 } from '@mui/icons-material';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import AppPageHeader from '../components/common/AppPageHeader';
+import { TOKENS, MONO } from '../theme/liaTheme';
+import { EASE_OUT } from '../utils/animations';
+import useSEO from '../hooks/useSEO';
 import { soundFX } from '../utils/soundEffects';
 import { useAuth } from '../contexts/AuthContext';
 import { authAPI } from '../services/api';
@@ -28,8 +32,17 @@ import { Google } from '@mui/icons-material';
 
 const SettingsPage = () => {
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
+  const tTokens = isDark ? TOKENS.dark : TOKENS.light;
   const { user, setUser } = useAuth();
   const { t } = useTranslation();
+
+  useSEO({
+    title: 'Settings',
+    description: 'Configure workspace branding, account security, 2FA, and invoice preferences.',
+    path: '/settings',
+  });
   const [activeTab, setActiveTab] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -342,67 +355,185 @@ const SettingsPage = () => {
       <Tabs
         value={activeTab}
         onChange={(e, v) => { soundFX.playClick(); setActiveTab(v); }}
-        sx={{ mb: 3, borderBottom: '1px solid', borderColor: 'divider', '& .MuiTab-root': { textTransform: 'none', fontWeight: 500 } }}
+        variant="scrollable"
+        scrollButtons="auto"
+        sx={{
+          mb: 3.5,
+          minHeight: 44,
+          borderBottom: `1px solid ${tTokens.hairline}`,
+          '& .MuiTabs-indicator': {
+            height: 2,
+            bgcolor: tTokens.accent,
+          },
+          '& .MuiTab-root': {
+            textTransform: 'none',
+            fontWeight: 500,
+            fontSize: '0.875rem',
+            minHeight: 44,
+            px: { xs: 1.5, sm: 2.5 },
+            color: tTokens.textSecondary,
+            '&.Mui-selected': {
+              color: tTokens.textPrimary,
+              fontWeight: 600,
+            },
+          },
+        }}
       >
-        <Tab label={t('settings.profile')} />
-        <Tab label={t('settings.security')} />
-        <Tab label={t('settings.preferences')} />
+        <Tab label={<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><Box component="span" sx={{ fontFamily: MONO, fontSize: '0.68rem', color: activeTab === 0 ? tTokens.accent : tTokens.textMuted }}>01</Box>{t('settings.profile')}</Box>} />
+        <Tab label={<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><Box component="span" sx={{ fontFamily: MONO, fontSize: '0.68rem', color: activeTab === 1 ? tTokens.accent : tTokens.textMuted }}>02</Box>{t('settings.security')}</Box>} />
+        <Tab label={<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><Box component="span" sx={{ fontFamily: MONO, fontSize: '0.68rem', color: activeTab === 2 ? tTokens.accent : tTokens.textMuted }}>03</Box>{t('settings.preferences')}</Box>} />
       </Tabs>
 
+      <AnimatePresence mode="wait">
       {/* ============ PROFILE TAB ============ */}
       {activeTab === 0 && (
-        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
+        <motion.div key="profile-tab" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22, ease: EASE_OUT }}>
           <Grid container spacing={3}>
             <Grid item xs={12} md={4}>
-              <Card>
-                <CardContent sx={{ textAlign: 'center', py: 4 }}>
+              <Card
+                className={isDark ? 'pattern-dots-dark' : 'pattern-dots-light'}
+                sx={{
+                  height: '100%',
+                  bgcolor: tTokens.card,
+                  border: `1px solid ${tTokens.hairline}`,
+                  boxShadow: 'none',
+                }}
+              >
+                <CardContent sx={{ textAlign: 'center', p: { xs: 3, sm: 3.5 } }}>
+                  <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: tTokens.accent, mb: 0.5 }}>
+                    Identity · Media
+                  </Typography>
                   <Typography variant="h6" fontWeight={600} sx={{ mb: 3 }}>{t('settings.branding')}</Typography>
-                  <Box sx={{ position: 'relative', display: 'inline-block', mb: 3 }}>
-                    <Avatar src={user?.userAvatar || ''} sx={{ width: 100, height: 100, bgcolor: 'primary.main', fontSize: '2.5rem', mx: 'auto' }}>
+
+                  <Box sx={{ position: 'relative', display: 'inline-block', mb: 1.5 }}>
+                    <Avatar
+                      src={user?.userAvatar || ''}
+                      sx={{
+                        width: 96,
+                        height: 96,
+                        bgcolor: tTokens.raised,
+                        color: tTokens.textPrimary,
+                        border: `1px solid ${tTokens.hairlineStrong}`,
+                        fontSize: '2rem',
+                        fontWeight: 600,
+                        mx: 'auto',
+                      }}
+                    >
                       {!user?.userAvatar && (user?.companyName?.charAt(0) || 'U')}
                     </Avatar>
-                    <IconButton component="label" sx={{ position: 'absolute', bottom: 0, right: 0, bgcolor: 'primary.main', color: 'white', width: 32, height: 32, '&:hover': { bgcolor: 'primary.dark' } }}>
-                      <PhotoCamera sx={{ fontSize: 16 }} />
+                    <IconButton
+                      component="label"
+                      onClick={() => soundFX.playClick()}
+                      sx={{
+                        position: 'absolute',
+                        bottom: 0,
+                        right: 0,
+                        bgcolor: tTokens.accent,
+                        color: '#fff',
+                        width: 30,
+                        height: 30,
+                        border: `2px solid ${tTokens.card}`,
+                        '&:hover': { bgcolor: tTokens.accent, opacity: 0.9 },
+                      }}
+                    >
+                      <PhotoCamera sx={{ fontSize: 15 }} />
                       <input type="file" hidden accept="image/*" onChange={handleAvatarUpload} />
                     </IconButton>
                   </Box>
-                  <Typography variant="caption" color="text.secondary">{t('settings.profileAvatar')}</Typography>
-                  <Divider sx={{ my: 3 }} />
-                  <Box sx={{ position: 'relative', display: 'inline-block' }}>
-                    <Box sx={{ width: 100, height: 100, borderRadius: 3, mx: 'auto', bgcolor: 'primary.main', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{t('settings.profileAvatar')}</Typography>
+
+                  <Divider sx={{ my: 3, borderColor: tTokens.hairline }} />
+
+                  <Box sx={{ position: 'relative', display: 'inline-block', mb: 1.5 }}>
+                    <Box
+                      sx={{
+                        width: 96,
+                        height: 96,
+                        borderRadius: 2.5,
+                        mx: 'auto',
+                        bgcolor: tTokens.raised,
+                        border: `1px solid ${tTokens.hairlineStrong}`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        overflow: 'hidden',
+                      }}
+                    >
                       {user?.companyLogo ? (
                         <Box component="img" src={user.companyLogo} alt="Logo" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       ) : (
-                        <Typography sx={{ color: 'white', fontWeight: 800, fontSize: '2rem' }}>L</Typography>
+                        <Typography sx={{ fontFamily: MONO, color: tTokens.textPrimary, fontWeight: 700, fontSize: '1.75rem' }}>LIA</Typography>
                       )}
                     </Box>
-                    <IconButton component="label" sx={{ position: 'absolute', bottom: -8, right: -8, bgcolor: 'primary.main', color: 'white', width: 32, height: 32, '&:hover': { bgcolor: 'primary.dark' } }}>
-                      <PhotoCamera sx={{ fontSize: 16 }} />
+                    <IconButton
+                      component="label"
+                      onClick={() => soundFX.playClick()}
+                      sx={{
+                        position: 'absolute',
+                        bottom: -6,
+                        right: -6,
+                        bgcolor: tTokens.accent,
+                        color: '#fff',
+                        width: 30,
+                        height: 30,
+                        border: `2px solid ${tTokens.card}`,
+                        '&:hover': { bgcolor: tTokens.accent, opacity: 0.9 },
+                      }}
+                    >
+                      <PhotoCamera sx={{ fontSize: 15 }} />
                       <input type="file" hidden accept="image/*" onChange={handleLogoUpload} />
                     </IconButton>
                   </Box>
-                  <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>{t('settings.companyLogo')}</Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{t('settings.companyLogo')}</Typography>
                 </CardContent>
               </Card>
             </Grid>
+
             <Grid item xs={12} md={8}>
-              <Card>
-                <CardContent sx={{ p: 3 }}>
-                  <Typography variant="h6" fontWeight={600} sx={{ mb: 3 }}>{t('settings.companyInfo')}</Typography>
+              <Card sx={{ bgcolor: tTokens.card, border: `1px solid ${tTokens.hairline}`, boxShadow: 'none' }}>
+                <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 1 }}>
+                    <Box>
+                      <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: tTokens.accent, mb: 0.5 }}>
+                        Organization · Billing
+                      </Typography>
+                      <Typography variant="h6" fontWeight={600}>{t('settings.companyInfo')}</Typography>
+                    </Box>
+                    <Chip
+                      label={user?.authProvider === 'google' ? 'Google Auth' : 'Email Auth'}
+                      size="small"
+                      sx={{ fontFamily: MONO, fontSize: '0.68rem', bgcolor: tTokens.raised, border: `1px solid ${tTokens.hairline}` }}
+                    />
+                  </Box>
+
                   <Grid container spacing={2.5}>
                     <Grid item xs={12}><TextField fullWidth label={t('settings.companyName')} value={profile.companyName} onChange={(e) => setProfile({ ...profile, companyName: e.target.value })} /></Grid>
                     <Grid item xs={12} sm={6}><TextField fullWidth label={t('auth.email')} value={profile.email} disabled /></Grid>
                     <Grid item xs={12} sm={6}><TextField fullWidth label={t('settings.phone')} value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} /></Grid>
                     <Grid item xs={12}><TextField fullWidth label={t('settings.taxId')} value={profile.taxId} onChange={(e) => setProfile({ ...profile, taxId: e.target.value })} /></Grid>
+                    <Grid item xs={12}>
+                      <Divider sx={{ my: 0.5, borderColor: tTokens.hairline }} />
+                      <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: tTokens.textMuted, mt: 2 }}>
+                        Billing Address
+                      </Typography>
+                    </Grid>
                     <Grid item xs={12}><TextField fullWidth label={t('settings.streetAddress')} value={profile.billingAddress?.street || ''} onChange={(e) => setProfile({ ...profile, billingAddress: { ...profile.billingAddress, street: e.target.value } })} /></Grid>
                     <Grid item xs={6} sm={4}><TextField fullWidth label={t('settings.city')} value={profile.billingAddress?.city || ''} onChange={(e) => setProfile({ ...profile, billingAddress: { ...profile.billingAddress, city: e.target.value } })} /></Grid>
                     <Grid item xs={6} sm={4}><TextField fullWidth label={t('settings.state')} value={profile.billingAddress?.state || ''} onChange={(e) => setProfile({ ...profile, billingAddress: { ...profile.billingAddress, state: e.target.value } })} /></Grid>
                     <Grid item xs={6} sm={4}><TextField fullWidth label={t('settings.zip')} value={profile.billingAddress?.zip || ''} onChange={(e) => setProfile({ ...profile, billingAddress: { ...profile.billingAddress, zip: e.target.value } })} /></Grid>
                     <Grid item xs={6} sm={4}><TextField fullWidth label={t('settings.country')} value={profile.billingAddress?.country || ''} onChange={(e) => setProfile({ ...profile, billingAddress: { ...profile.billingAddress, country: e.target.value } })} /></Grid>
                   </Grid>
-                  <Button variant="contained" startIcon={<Save />} onClick={handleUpdateProfile} disabled={loading} sx={{ mt: 3, textTransform: 'none' }}>
-                    {loading ? <CircularProgress size={20} /> : t('settings.saveChanges')}
-                  </Button>
+                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3.5 }}>
+                    <Button
+                      variant="contained"
+                      startIcon={<Save />}
+                      onClick={() => { soundFX.playClick(); handleUpdateProfile(); }}
+                      disabled={loading}
+                      sx={{ textTransform: 'none', px: 3 }}
+                    >
+                      {loading ? <CircularProgress size={20} color="inherit" /> : t('settings.saveChanges')}
+                    </Button>
+                  </Box>
                 </CardContent>
               </Card>
             </Grid>
@@ -412,61 +543,71 @@ const SettingsPage = () => {
 
       {/* ============ SECURITY TAB ============ */}
       {activeTab === 1 && (
-        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
+        <motion.div key="security-tab" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22, ease: EASE_OUT }}>
           <Grid container spacing={3}>
             {/* Change Password */}
             <Grid item xs={12} md={6}>
-              <Card>
-                <CardContent sx={{ p: 3 }}>
+              <Card sx={{ height: '100%', bgcolor: tTokens.card, border: `1px solid ${tTokens.hairline}`, boxShadow: 'none' }}>
+                <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+                  <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: tTokens.accent, mb: 0.5 }}>
+                    Credentials · Password
+                  </Typography>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
-                    <Key sx={{ color: 'primary.main' }} />
+                    <Key sx={{ color: tTokens.textSecondary, fontSize: 20 }} />
                     <Typography variant="h6" fontWeight={600}>{t('settings.changePassword')}</Typography>
                   </Box>
                   <TextField fullWidth label={t('settings.currentPassword')} type="password" value={passwords.currentPassword} onChange={(e) => setPasswords({ ...passwords, currentPassword: e.target.value })} sx={{ mb: 2.5 }} />
                   <TextField fullWidth label={t('settings.newPassword')} type="password" value={passwords.newPassword} onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })} helperText="Minimum 6 characters" sx={{ mb: 2.5 }} />
                   <TextField fullWidth label={t('settings.confirmPassword')} type="password" value={passwords.confirmPassword} onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })} sx={{ mb: 3 }} />
-                  <Button variant="contained" onClick={handleChangePassword} disabled={loading} sx={{ textTransform: 'none' }}>
-                    {loading ? <CircularProgress size={20} /> : t('settings.updatePassword')}
+                  <Button variant="contained" onClick={() => { soundFX.playClick(); handleChangePassword(); }} disabled={loading} sx={{ textTransform: 'none' }}>
+                    {loading ? <CircularProgress size={20} color="inherit" /> : t('settings.updatePassword')}
                   </Button>
                 </CardContent>
               </Card>
             </Grid>
 
+            {/* Change Email */}
+            <Grid item xs={12} md={6}>
+              <Card sx={{ height: '100%', bgcolor: tTokens.card, border: `1px solid ${tTokens.hairline}`, boxShadow: 'none' }}>
+                <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+                  <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: tTokens.accent, mb: 0.5 }}>
+                    Identity · Email
+                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
+                    <Email sx={{ color: tTokens.textSecondary, fontSize: 20 }} />
+                    <Typography variant="h6" fontWeight={600}>Change Email</Typography>
+                  </Box>
 
-<Grid item xs={12} md={6}>
-    <Card>
-        <CardContent sx={{ p: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
-                <Email sx={{ color: 'primary.main' }} />
-                <Typography variant="h6" fontWeight={600}>Change Email</Typography>
-            </Box>
-
-            {user?.authProvider === 'google' ? (
-                <Box sx={{ p: 3, bgcolor: 'rgba(33,150,243,0.05)', borderRadius: 2, border: '1px solid rgba(33,150,243,0.1)', textAlign: 'center' }}>
-                    <Google sx={{ fontSize: 40, color: '#4285F4', mb: 1 }} />
-                    <Typography variant="body2" fontWeight={600} color="text.secondary">
+                  {user?.authProvider === 'google' ? (
+                    <Box sx={{ p: 3, bgcolor: tTokens.raised, borderRadius: 2, border: `1px solid ${tTokens.hairline}`, textAlign: 'center' }}>
+                      <Google sx={{ fontSize: 36, color: tTokens.textPrimary, mb: 1 }} />
+                      <Typography variant="body2" fontWeight={600}>
                         Google-Authenticated Account
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, lineHeight: 1.6 }}>
                         Your email is managed by Google and cannot be changed here.
-                        Current email: <strong>{user?.email}</strong>
-                    </Typography>
-                </Box>
-            ) : (
-                <Box>
-                    <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-                        Changing your email will require you to login again with the new email.
-                    </Alert>
-                    
-                    <TextField
+                      </Typography>
+                      <Typography sx={{ fontFamily: MONO, fontSize: '0.75rem', color: tTokens.textPrimary, mt: 1.5 }}>
+                        {user?.email}
+                      </Typography>
+                    </Box>
+                  ) : (
+                    <Box>
+                      <Box sx={{ p: 1.5, mb: 2.5, borderRadius: 1.5, bgcolor: tTokens.raised, border: `1px solid ${tTokens.hairline}` }}>
+                        <Typography variant="caption" color="text.secondary">
+                          Changing your email will require you to log in again with the new address.
+                        </Typography>
+                      </Box>
+
+                      <TextField
                         fullWidth
                         label="Current Email"
                         value={user?.email || ''}
                         disabled
                         sx={{ mb: 2.5 }}
-                    />
-                    
-                    <TextField
+                      />
+
+                      <TextField
                         fullWidth
                         label="New Email Address"
                         type="email"
@@ -474,9 +615,9 @@ const SettingsPage = () => {
                         onChange={(e) => setChangeEmailData({ ...changeEmailData, newEmail: e.target.value })}
                         placeholder="your-new-email@example.com"
                         sx={{ mb: 2.5 }}
-                    />
-                    
-                    <TextField
+                      />
+
+                      <TextField
                         fullWidth
                         label="Confirm Password"
                         type="password"
@@ -484,62 +625,90 @@ const SettingsPage = () => {
                         onChange={(e) => setChangeEmailData({ ...changeEmailData, password: e.target.value })}
                         helperText="Enter your current password to confirm"
                         sx={{ mb: 3 }}
-                    />
+                      />
 
-                    <Button
+                      <Button
                         variant="contained"
-                        onClick={handleChangeEmail}
+                        onClick={() => { soundFX.playClick(); handleChangeEmail(); }}
                         disabled={changeEmailLoading || !changeEmailData.newEmail || !changeEmailData.password}
-                        startIcon={changeEmailLoading ? <CircularProgress size={18} /> : <Save />}
+                        startIcon={changeEmailLoading ? <CircularProgress size={18} color="inherit" /> : <Save />}
                         sx={{ textTransform: 'none' }}
-                    >
+                      >
                         {changeEmailLoading ? 'Updating...' : 'Change Email'}
-                    </Button>
-                </Box>
-            )}
-        </CardContent>
-    </Card>
-</Grid>
+                      </Button>
+                    </Box>
+                  )}
+                </CardContent>
+              </Card>
+            </Grid>
 
             {/* 2FA */}
             <Grid item xs={12} md={6}>
-              <Card>
-                <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
-                    <Shield sx={{ color: 'primary.main' }} />
-                    <Typography variant="h6" fontWeight={600}>{t('settings.twoFactorAuth')}</Typography>
+              <Card sx={{ height: '100%', bgcolor: tTokens.card, border: `1px solid ${tTokens.hairline}`, boxShadow: 'none' }}>
+                <CardContent sx={{ p: { xs: 2.5, sm: 3.5 }, display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
+                  <Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1, mb: 2 }}>
+                      <Box>
+                        <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: tTokens.accent, mb: 0.5 }}>
+                          2FA · TOTP Verification
+                        </Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Shield sx={{ color: tTokens.textSecondary, fontSize: 20 }} />
+                          <Typography variant="h6" fontWeight={600}>{t('settings.twoFactorAuth')}</Typography>
+                        </Box>
+                      </Box>
+                      <Chip
+                        label={user?.is2FAEnabled ? 'ENABLED' : 'DISABLED'}
+                        size="small"
+                        sx={{
+                          fontFamily: MONO,
+                          fontSize: '0.65rem',
+                          fontWeight: 600,
+                          bgcolor: user?.is2FAEnabled ? 'rgba(52,211,153,0.12)' : tTokens.raised,
+                          color: user?.is2FAEnabled ? tTokens.positive : tTokens.textMuted,
+                          border: `1px solid ${user?.is2FAEnabled ? 'rgba(52,211,153,0.3)' : tTokens.hairline}`,
+                        }}
+                      />
+                    </Box>
+                    <Typography variant="body2" fontWeight={500} sx={{ mb: 0.5 }}>
+                      {user?.is2FAEnabled ? t('settings.twofaEnabled') : t('settings.twofaDisabled')}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ mb: 3, display: 'block', lineHeight: 1.6 }}>
+                      {user?.is2FAEnabled ? t('settings.twofaProtected') : t('settings.twofaAdd')}
+                    </Typography>
                   </Box>
-                  <Typography fontWeight={600}>{user?.is2FAEnabled ? t('settings.twofaEnabled') : t('settings.twofaDisabled')}</Typography>
-                  <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
-                    {user?.is2FAEnabled ? t('settings.twofaProtected') : t('settings.twofaAdd')}
-                  </Typography>
-                  {user?.is2FAEnabled ? (
-                    <Button variant="outlined" color="error" onClick={() => setDisable2FA({ ...disable2FA, open: true })} sx={{ textTransform: 'none' }}>{t('settings.disable2fa')}</Button>
-                  ) : (
-                    <Button variant="contained" onClick={handleStart2FASetup} disabled={loading} startIcon={<Shield />} sx={{ textTransform: 'none' }}>{t('settings.setup2fa')}</Button>
-                  )}
+                  <Box>
+                    {user?.is2FAEnabled ? (
+                      <Button variant="outlined" color="error" onClick={() => { soundFX.playClick(); setDisable2FA({ ...disable2FA, open: true }); }} sx={{ textTransform: 'none' }}>{t('settings.disable2fa')}</Button>
+                    ) : (
+                      <Button variant="contained" onClick={() => { soundFX.playClick(); handleStart2FASetup(); }} disabled={loading} startIcon={<Shield />} sx={{ textTransform: 'none' }}>{t('settings.setup2fa')}</Button>
+                    )}
+                  </Box>
                 </CardContent>
               </Card>
             </Grid>
 
             {/* Payment Reminders */}
             <Grid item xs={12} md={6}>
-              <Card>
-                <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
+              <Card sx={{ height: '100%', bgcolor: tTokens.card, border: `1px solid ${tTokens.hairline}`, boxShadow: 'none' }}>
+                <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+                  <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: tTokens.accent, mb: 0.5 }}>
+                    Automation · Reminders
+                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2.5 }}>
                     {reminderSettings.enabled ? (
-                      <NotificationsActive sx={{ color: 'primary.main' }} />
+                      <NotificationsActive sx={{ color: tTokens.accent, fontSize: 20 }} />
                     ) : (
-                      <NotificationsOff sx={{ color: 'text.secondary' }} />
+                      <NotificationsOff sx={{ color: tTokens.textMuted, fontSize: 20 }} />
                     )}
                     <Typography variant="h6" fontWeight={600}>Payment Reminders</Typography>
                   </Box>
-                  
+
                   <FormControlLabel
                     control={
                       <Switch
                         checked={reminderSettings.enabled}
-                        onChange={(e) => handleReminderChange('enabled', e.target.checked)}
+                        onChange={(e) => { soundFX.playToggle(e.target.checked); handleReminderChange('enabled', e.target.checked); }}
                         color="primary"
                       />
                     }
@@ -553,13 +722,11 @@ const SettingsPage = () => {
                         </Typography>
                       </Box>
                     }
-                    sx={{ mb: 3 }}
+                    sx={{ mb: 2.5, mx: 0 }}
                   />
 
                   {reminderSettings.enabled && (
-                    <Box sx={{ ml: 2 }}>
-                      <Typography variant="body2" fontWeight={600} sx={{ mb: 2 }}>Reminder Schedule</Typography>
-                      
+                    <Box>
                       <Grid container spacing={2}>
                         <Grid item xs={12} sm={6}>
                           <TextField
@@ -568,7 +735,7 @@ const SettingsPage = () => {
                             size="small"
                             label="Before Due Date"
                             value={reminderSettings.beforeDueDays}
-                            onChange={(e) => handleReminderChange('beforeDueDays', parseInt(e.target.value))}
+                            onChange={(e) => handleReminderChange('beforeDueDays', parseInt(e.target.value, 10))}
                             helperText="Send reminder X days before due"
                           >
                             {[1, 2, 3, 5, 7, 14].map(d => (
@@ -583,7 +750,7 @@ const SettingsPage = () => {
                             size="small"
                             label="After Due Date"
                             value={reminderSettings.afterDueDays}
-                            onChange={(e) => handleReminderChange('afterDueDays', parseInt(e.target.value))}
+                            onChange={(e) => handleReminderChange('afterDueDays', parseInt(e.target.value, 10))}
                             helperText="Mark overdue X days after due"
                           >
                             {[1, 2, 3, 5, 7].map(d => (
@@ -593,16 +760,16 @@ const SettingsPage = () => {
                         </Grid>
                       </Grid>
 
-                      <Box sx={{ mt: 3, p: 2, bgcolor: 'rgba(33,150,243,0.05)', borderRadius: 2, border: '1px solid rgba(33,150,243,0.1)' }}>
-                        <Typography variant="caption" color="text.secondary">
-                          With these settings:
+                      <Box sx={{ mt: 2.5, p: 2, bgcolor: tTokens.raised, borderRadius: 2, border: `1px solid ${tTokens.hairline}` }}>
+                        <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', color: tTokens.textMuted, textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.75 }}>
+                          Active Schedule
                         </Typography>
-                        <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                          <Typography variant="caption" color="primary.main">
-                            Reminder sent {reminderSettings.beforeDueDays} days before due date
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                          <Typography variant="caption" sx={{ fontFamily: MONO, color: tTokens.textPrimary }}>
+                            • Reminder: {reminderSettings.beforeDueDays}d before due date
                           </Typography>
-                          <Typography variant="caption" color="error.main">
-                            Invoice marked overdue {reminderSettings.afterDueDays} days after due date
+                          <Typography variant="caption" sx={{ fontFamily: MONO, color: tTokens.negative }}>
+                            • Overdue: {reminderSettings.afterDueDays}d after due date
                           </Typography>
                         </Box>
                       </Box>
@@ -614,19 +781,23 @@ const SettingsPage = () => {
 
             {/* Logged-in Devices */}
             <Grid item xs={12}>
-              <Card>
-                <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <DevicesOther sx={{ color: 'primary.main' }} />
-                      <Typography variant="h6" fontWeight={600}>{t('settings.loggedDevices')}</Typography>
+              <Card sx={{ bgcolor: tTokens.card, border: `1px solid ${tTokens.hairline}`, boxShadow: 'none' }}>
+                <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, mb: 3, gap: 2 }}>
+                    <Box>
+                      <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: tTokens.accent, mb: 0.5 }}>
+                        Sessions · Active Devices
+                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <DevicesOther sx={{ color: tTokens.textSecondary, fontSize: 20 }} />
+                        <Typography variant="h6" fontWeight={600}>{t('settings.loggedDevices')}</Typography>
+                      </Box>
                     </Box>
-                    <Box sx={{ display: 'flex', gap: 1 }}>
-                      <Button variant="outlined" startIcon={<Logout />} onClick={handleLogoutFromDevice} sx={{ textTransform: 'none', borderColor: 'divider', color: 'text.secondary' }}>
+                    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', width: { xs: '100%', sm: 'auto' } }}>
+                      <Button variant="outlined" startIcon={<Logout />} onClick={() => { soundFX.playClick(); handleLogoutFromDevice(); }} sx={{ flex: { xs: '1 1 auto', sm: 'none' }, textTransform: 'none', borderColor: tTokens.hairlineStrong, color: tTokens.textSecondary }}>
                         {t('settings.logoutThisDevice')}
                       </Button>
-                      <Button variant="contained" color="error" startIcon={<DevicesOther />} onClick={handleLogoutAllDevices} disabled={loading}
-                        sx={{ textTransform: 'none', boxShadow: '0 0 20px rgba(244,67,54,0.3)' }}>
+                      <Button variant="outlined" color="error" startIcon={<DevicesOther />} onClick={() => { soundFX.playClick(); handleLogoutAllDevices(); }} disabled={loading} sx={{ flex: { xs: '1 1 auto', sm: 'none' }, textTransform: 'none' }}>
                         {loading ? <CircularProgress size={18} color="inherit" /> : t('settings.logoutAllDevices')}
                       </Button>
                     </Box>
@@ -636,36 +807,73 @@ const SettingsPage = () => {
                     <Box>{[1, 2, 3].map((i) => (<Skeleton key={i} variant="rounded" height={70} sx={{ mb: 1 }} />))}</Box>
                   ) : loggedDevices.length === 0 ? (
                     <Box sx={{ textAlign: 'center', py: 4 }}>
-                      <DevicesOther sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
+                      <DevicesOther sx={{ fontSize: 44, color: 'text.disabled', mb: 1 }} />
                       <Typography color="text.secondary">{t('common.noData')}</Typography>
                     </Box>
                   ) : (
                     <List disablePadding>
                       {loggedDevices.map((device, index) => (
-                        <ListItem key={device.id || index} sx={{ px: 2, py: 2, borderRadius: 2, mb: 1, bgcolor: device.isCurrent ? 'rgba(216,27,96,0.04)' : 'transparent', border: '1px solid', borderColor: device.isCurrent ? 'rgba(216,27,96,0.2)' : 'divider' }}>
-                          <ListItemIcon sx={{ minWidth: 50 }}>
-                            <Box sx={{ width: 44, height: 44, borderRadius: 2.5, bgcolor: device.isCurrent ? 'rgba(216,27,96,0.1)' : 'action.hover', display: 'flex', alignItems: 'center', justifyContent: 'center', color: device.isCurrent ? 'primary.main' : 'text.secondary', fontSize: 22 }}>
+                        <ListItem
+                          key={device.id || index}
+                          sx={{
+                            px: { xs: 1.5, sm: 2 },
+                            py: 1.75,
+                            borderRadius: 2,
+                            mb: 1,
+                            bgcolor: device.isCurrent ? tTokens.raised : 'transparent',
+                            border: `1px solid ${device.isCurrent ? tTokens.accent : tTokens.hairline}`,
+                          }}
+                        >
+                          <ListItemIcon sx={{ minWidth: { xs: 44, sm: 52 } }}>
+                            <Box
+                              sx={{
+                                width: 40,
+                                height: 40,
+                                borderRadius: 2,
+                                bgcolor: device.isCurrent ? 'rgba(232,93,58,0.12)' : tTokens.raised,
+                                border: `1px solid ${tTokens.hairline}`,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                color: device.isCurrent ? tTokens.accent : tTokens.textSecondary,
+                                fontSize: 20,
+                              }}
+                            >
                               {getDeviceIcon(device.userAgent)}
                             </Box>
                           </ListItemIcon>
                           <ListItemText
                             primary={
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                                 <Typography variant="body2" fontWeight={600}>
-                                  {getDeviceName(device.userAgent)} {getBrowserName(device.userAgent) ? 'Â· ' + getBrowserName(device.userAgent) : ''}
+                                  {getDeviceName(device.userAgent)} {getBrowserName(device.userAgent) ? `· ${getBrowserName(device.userAgent)}` : ''}
                                 </Typography>
-                                {device.isCurrent && <Chip label={t('settings.currentDevice')} size="small" color="primary" sx={{ height: 20, fontSize: '0.6rem', fontWeight: 600 }} />}
+                                {device.isCurrent && (
+                                  <Chip
+                                    label={t('settings.currentDevice')}
+                                    size="small"
+                                    sx={{
+                                      height: 20,
+                                      fontFamily: MONO,
+                                      fontSize: '0.62rem',
+                                      fontWeight: 600,
+                                      bgcolor: 'rgba(232,93,58,0.14)',
+                                      color: tTokens.accent,
+                                      border: `1px solid rgba(232,93,58,0.3)`,
+                                    }}
+                                  />
+                                )}
                               </Box>
                             }
                             secondary={
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 0.5, flexWrap: 'wrap' }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                  <LocationOn sx={{ fontSize: 12, color: 'text.disabled' }} />
-                                  <Typography variant="caption" color="text.secondary">{device.ip}</Typography>
+                                  <LocationOn sx={{ fontSize: 13, color: tTokens.textMuted }} />
+                                  <Typography variant="caption" sx={{ fontFamily: MONO, color: tTokens.textSecondary }}>{device.ip}</Typography>
                                 </Box>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                  <AccessTime sx={{ fontSize: 12, color: 'text.disabled' }} />
-                                  <Typography variant="caption" color="text.secondary">{formatLastActive(device.lastActive)}</Typography>
+                                  <AccessTime sx={{ fontSize: 13, color: tTokens.textMuted }} />
+                                  <Typography variant="caption" sx={{ fontFamily: MONO, color: tTokens.textSecondary }}>{formatLastActive(device.lastActive)}</Typography>
                                 </Box>
                               </Box>
                             }
@@ -683,29 +891,35 @@ const SettingsPage = () => {
 
       {/* ============ PREFERENCES TAB ============ */}
       {activeTab === 2 && (
-        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
+        <motion.div key="preferences-tab" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22, ease: EASE_OUT }}>
           {/* Language & Currency */}
           <Grid container spacing={3} sx={{ mb: 3 }}>
             <Grid item xs={12} sm={6}>
-              <Card>
-                <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                    <LanguageIcon sx={{ color: 'primary.main' }} />
+              <Card sx={{ height: '100%', bgcolor: tTokens.card, border: `1px solid ${tTokens.hairline}`, boxShadow: 'none' }}>
+                <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+                  <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: tTokens.accent, mb: 0.5 }}>
+                    Locale · Interface
+                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                    <LanguageIcon sx={{ color: tTokens.textSecondary, fontSize: 20 }} />
                     <Typography variant="h6" fontWeight={600}>{t('settings.language')}</Typography>
                   </Box>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('settings.languageDesc')}</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>{t('settings.languageDesc')}</Typography>
                   <LanguageSwitcher />
                 </CardContent>
               </Card>
             </Grid>
             <Grid item xs={12} sm={6}>
-              <Card>
-                <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                    <AttachMoney sx={{ color: 'primary.main' }} />
+              <Card sx={{ height: '100%', bgcolor: tTokens.card, border: `1px solid ${tTokens.hairline}`, boxShadow: 'none' }}>
+                <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+                  <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: tTokens.accent, mb: 0.5 }}>
+                    Currency · Default
+                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                    <AttachMoney sx={{ color: tTokens.textSecondary, fontSize: 20 }} />
                     <Typography variant="h6" fontWeight={600}>{t('settings.defaultCurrency')}</Typography>
                   </Box>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('settings.currencyDesc')}</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>{t('settings.currencyDesc')}</Typography>
                   <CurrencySelector value={currency} onChange={handleCurrencyChange} />
                 </CardContent>
               </Card>
@@ -713,50 +927,139 @@ const SettingsPage = () => {
           </Grid>
 
           {/* Invoice Template */}
-          <Card>
-            <CardContent sx={{ p: 3 }}>
+          <Card sx={{ bgcolor: tTokens.card, border: `1px solid ${tTokens.hairline}`, boxShadow: 'none' }}>
+            <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+              <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: tTokens.accent, mb: 0.5 }}>
+                PDF Export · Layout
+              </Typography>
               <Typography variant="h6" fontWeight={600} sx={{ mb: 3 }}>{t('settings.invoiceTemplate')}</Typography>
-              <Grid container spacing={2}>
+              <Grid container spacing={2.5}>
                 {[
-                  { value: 'modern-minimal', label: t('settings.modernMinimal'), desc: 'Clean and contemporary design' },
-                  { value: 'classic-elegant', label: t('settings.classicElegant'), desc: 'Traditional professional layout' },
-                  { value: 'bold-compact', label: t('settings.boldCompact'), desc: 'Dense and impactful format' },
-                ].map((tpl) => (
-                  <Grid item xs={12} sm={4} key={tpl.value}>
-                    <Card
-                      onClick={() => { soundFX.playClick(); handleTemplateChange(tpl.value); }}
-                      sx={{
-                        height: '100%',
-                        cursor: 'pointer',
-                        border: '1px solid',
-                        borderColor: template === tpl.value ? 'primary.main' : 'divider',
-                        bgcolor: template === tpl.value ? 'action.selected' : 'background.paper',
-                        transition: 'border-color 160ms ease, background-color 160ms ease',
-                        '&:hover': { borderColor: 'primary.main' },
-                      }}
-                    >
-                      <CardContent sx={{ p: 2.5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1 }}>
-                        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
-                          <Typography fontWeight={500}>{tpl.label}</Typography>
-                          {template === tpl.value && (
-                            <Chip label={t('settings.active')} color="primary" size="small" sx={{ height: 22 }} />
-                          )}
-                        </Box>
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.5 }}>
-                          {tpl.desc}
-                        </Typography>
-                      </CardContent>
-                    </Card>
-                  </Grid>
-                ))}
+                  { value: 'modern-minimal', label: t('settings.modernMinimal'), desc: 'Clean and contemporary design', code: '01' },
+                  { value: 'classic-elegant', label: t('settings.classicElegant'), desc: 'Traditional professional layout', code: '02' },
+                  { value: 'bold-compact', label: t('settings.boldCompact'), desc: 'Dense and impactful format', code: '03' },
+                ].map((tpl) => {
+                  const isActive = template === tpl.value;
+                  return (
+                    <Grid item xs={12} sm={4} key={tpl.value}>
+                      <Card
+                        className={isActive ? (isDark ? 'pattern-hatch-dark' : 'pattern-hatch-light') : undefined}
+                        onClick={() => { soundFX.playClick(); handleTemplateChange(tpl.value); }}
+                        sx={{
+                          height: '100%',
+                          cursor: 'pointer',
+                          bgcolor: isActive ? tTokens.raised : tTokens.bg,
+                          border: `1px solid ${isActive ? tTokens.accent : tTokens.hairline}`,
+                          boxShadow: 'none',
+                          transition: 'border-color 160ms ease, background-color 160ms ease',
+                          '&:hover': { borderColor: isActive ? tTokens.accent : tTokens.hairlineStrong },
+                        }}
+                      >
+                        <CardContent sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                          {/* Miniature PDF wireframe preview */}
+                          <Box
+                            sx={{
+                              width: '100%',
+                              height: 76,
+                              borderRadius: 1.5,
+                              p: 1.25,
+                              bgcolor: tTokens.card,
+                              border: `1px solid ${tTokens.hairline}`,
+                              display: 'flex',
+                              flexDirection: 'column',
+                              justifyContent: 'space-between',
+                            }}
+                          >
+                            {tpl.value === 'modern-minimal' && (
+                              <>
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                  <Box sx={{ width: 22, height: 5, borderRadius: 0.5, bgcolor: tTokens.accent }} />
+                                  <Box sx={{ width: 16, height: 4, borderRadius: 0.5, bgcolor: tTokens.hairlineStrong }} />
+                                </Box>
+                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.6 }}>
+                                  <Box sx={{ width: '100%', height: 3, borderRadius: 0.5, bgcolor: tTokens.hairlineStrong }} />
+                                  <Box sx={{ width: '75%', height: 3, borderRadius: 0.5, bgcolor: tTokens.hairline }} />
+                                </Box>
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                  <Box sx={{ width: 24, height: 5, borderRadius: 0.5, bgcolor: tTokens.textPrimary }} />
+                                </Box>
+                              </>
+                            )}
+                            {tpl.value === 'classic-elegant' && (
+                              <>
+                                <Box sx={{ borderBottom: `1px solid ${tTokens.hairlineStrong}`, pb: 0.75, display: 'flex', justifyContent: 'space-between' }}>
+                                  <Box sx={{ width: 28, height: 5, borderRadius: 0.5, bgcolor: tTokens.textPrimary }} />
+                                  <Box sx={{ width: 14, height: 5, borderRadius: 0.5, bgcolor: tTokens.accent }} />
+                                </Box>
+                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                                  <Box sx={{ width: '100%', height: 3, bgcolor: tTokens.hairline }} />
+                                  <Box sx={{ width: '100%', height: 3, bgcolor: tTokens.hairline }} />
+                                </Box>
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                  <Box sx={{ width: 18, height: 3, bgcolor: tTokens.hairlineStrong }} />
+                                  <Box sx={{ width: 22, height: 4, bgcolor: tTokens.accent }} />
+                                </Box>
+                              </>
+                            )}
+                            {tpl.value === 'bold-compact' && (
+                              <>
+                                <Box sx={{ p: 0.5, borderRadius: 0.5, bgcolor: tTokens.raised, display: 'flex', justifyContent: 'space-between' }}>
+                                  <Box sx={{ width: 26, height: 5, borderRadius: 0.5, bgcolor: tTokens.textPrimary }} />
+                                  <Box sx={{ width: 14, height: 5, borderRadius: 0.5, bgcolor: tTokens.accent }} />
+                                </Box>
+                                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.5 }}>
+                                  <Box sx={{ height: 6, borderRadius: 0.5, bgcolor: tTokens.hairlineStrong }} />
+                                  <Box sx={{ height: 6, borderRadius: 0.5, bgcolor: tTokens.hairline }} />
+                                </Box>
+                                <Box sx={{ width: '100%', height: 5, borderRadius: 0.5, bgcolor: tTokens.accent }} />
+                              </>
+                            )}
+                          </Box>
+
+                          <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                            <Typography fontWeight={600} variant="body2">
+                              <Box component="span" sx={{ fontFamily: MONO, fontSize: '0.7rem', color: isActive ? tTokens.accent : tTokens.textMuted, mr: 0.75 }}>{tpl.code}</Box>
+                              {tpl.label}
+                            </Typography>
+                            {isActive && (
+                              <Chip
+                                label={t('settings.active')}
+                                size="small"
+                                sx={{
+                                  height: 20,
+                                  fontFamily: MONO,
+                                  fontSize: '0.62rem',
+                                  fontWeight: 600,
+                                  bgcolor: 'rgba(232,93,58,0.14)',
+                                  color: tTokens.accent,
+                                  border: `1px solid rgba(232,93,58,0.3)`,
+                                }}
+                              />
+                            )}
+                          </Box>
+                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.5 }}>
+                            {tpl.desc}
+                          </Typography>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  );
+                })}
               </Grid>
             </CardContent>
           </Card>
         </motion.div>
       )}
+      </AnimatePresence>
 
       {/* 2FA Setup Dialog */}
-      <Dialog open={open2FADialog} onClose={() => { setOpen2FADialog(false); setTwoFA({ qrCode: null, secret: null, backupCodes: [], setupStep: 0, verifyCode: '', totpCode: '' }); }} maxWidth="sm" fullWidth>
+      <Dialog
+        open={open2FADialog}
+        onClose={() => { setOpen2FADialog(false); setTwoFA({ qrCode: null, secret: null, backupCodes: [], setupStep: 0, verifyCode: '', totpCode: '' }); }}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { bgcolor: tTokens.card, backgroundImage: 'none', border: `1px solid ${tTokens.hairline}`, borderRadius: 2.5 } }}
+      >
         <DialogTitle sx={{ fontWeight: 600, textAlign: 'center' }}>{twoFA.setupStep < 3 ? 'Verify Your Identity' : 'Setup Two-Factor Authentication'}</DialogTitle>
         <DialogContent>
           {twoFA.setupStep <= 2 && (
@@ -769,16 +1072,16 @@ const SettingsPage = () => {
           {twoFA.setupStep === 3 && (
             <Box sx={{ textAlign: 'center', py: 2 }}>
               <Typography sx={{ mb: 2 }}>Scan this QR code with your authenticator app</Typography>
-              {twoFA.qrCode && <Box component="img" src={twoFA.qrCode} alt="QR Code" sx={{ width: 200, height: 200, mb: 2, border: '1px solid #E0E0E0', borderRadius: 2 }} />}
+              {twoFA.qrCode && <Box component="img" src={twoFA.qrCode} alt="QR Code" sx={{ width: 200, height: 200, mb: 2, border: `1px solid ${tTokens.hairline}`, borderRadius: 2 }} />}
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mb: 2 }}>
-                <Typography variant="caption" sx={{ fontFamily: 'monospace', bgcolor: 'action.hover', p: 1, borderRadius: 1 }}>{twoFA.secret}</Typography>
-                <IconButton size="small" onClick={() => copyToClipboard(twoFA.secret)}><ContentCopy fontSize="small" /></IconButton>
+                <Typography variant="caption" sx={{ fontFamily: MONO, bgcolor: tTokens.raised, p: 1, borderRadius: 1, border: `1px solid ${tTokens.hairline}` }}>{twoFA.secret}</Typography>
+                <IconButton size="small" onClick={() => { soundFX.playClick(); copyToClipboard(twoFA.secret); }}><ContentCopy fontSize="small" /></IconButton>
               </Box>
               <Typography fontWeight={600} sx={{ mt: 3, mb: 1 }}>Backup Codes</Typography>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center', mb: 3 }}>
-                {(twoFA.backupCodes || []).map((code, i) => (<Chip key={i} label={code} variant="outlined" sx={{ fontFamily: 'monospace', fontSize: '0.8rem' }} />))}
+                {(twoFA.backupCodes || []).map((code, i) => (<Chip key={i} label={code} variant="outlined" sx={{ fontFamily: MONO, fontSize: '0.8rem', borderColor: tTokens.hairlineStrong }} />))}
               </Box>
-              <Button variant="contained" onClick={() => setTwoFA({ ...twoFA, setupStep: 4 })} fullWidth size="large" sx={{ textTransform: 'none' }}>Continue</Button>
+              <Button variant="contained" onClick={() => { soundFX.playClick(); setTwoFA({ ...twoFA, setupStep: 4 }); }} fullWidth size="large" sx={{ textTransform: 'none' }}>Continue</Button>
             </Box>
           )}
           {twoFA.setupStep === 4 && (
@@ -792,7 +1095,13 @@ const SettingsPage = () => {
       </Dialog>
 
       {/* Disable 2FA Dialog */}
-      <Dialog open={disable2FA.open} onClose={() => setDisable2FA({ open: false, code: '', password: '' })} maxWidth="sm" fullWidth>
+      <Dialog
+        open={disable2FA.open}
+        onClose={() => setDisable2FA({ open: false, code: '', password: '' })}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { bgcolor: tTokens.card, backgroundImage: 'none', border: `1px solid ${tTokens.hairline}`, borderRadius: 2.5 } }}
+      >
         <DialogTitle sx={{ fontWeight: 600 }}>{t('settings.disable2fa')}</DialogTitle>
         <DialogContent>
           <Alert severity="warning" sx={{ mb: 2 }}>Disabling 2FA will reduce your account security.</Alert>
@@ -800,9 +1109,9 @@ const SettingsPage = () => {
           <TextField fullWidth label={t('auth.password')} type="password" value={disable2FA.password} onChange={(e) => setDisable2FA({ ...disable2FA, password: e.target.value })} />
         </DialogContent>
         <DialogActions sx={{ p: 2, gap: 1 }}>
-          <Button onClick={() => setDisable2FA({ open: false, code: '', password: '' })} sx={{ textTransform: 'none' }}>{t('common.cancel')}</Button>
-          <Button variant="contained" color="error" onClick={handleDisable2FA} disabled={loading} sx={{ textTransform: 'none' }}>
-            {loading ? <CircularProgress size={20} /> : t('settings.disable2fa')}
+          <Button onClick={() => { soundFX.playClick(); setDisable2FA({ open: false, code: '', password: '' }); }} sx={{ textTransform: 'none' }}>{t('common.cancel')}</Button>
+          <Button variant="contained" color="error" onClick={() => { soundFX.playClick(); handleDisable2FA(); }} disabled={loading} sx={{ textTransform: 'none' }}>
+            {loading ? <CircularProgress size={20} color="inherit" /> : t('settings.disable2fa')}
           </Button>
         </DialogActions>
       </Dialog>

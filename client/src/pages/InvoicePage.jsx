@@ -539,10 +539,23 @@ const InvoicePage = () => {
 
       {/* Filters */}
       <Card sx={{ mb: 3 }}>
-        <CardContent sx={{ p: 2, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
-          <TextField size="small" placeholder="Search invoices..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-            InputProps={{ startAdornment: <InputAdornment position="start"><Search sx={{ color: 'text.secondary' }} /></InputAdornment> }} sx={{ minWidth: 250 }} />
-          <TextField select size="small" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} sx={{ minWidth: 150 }}>
+        <CardContent sx={{ p: 2, display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
+          <TextField
+            size="small"
+            placeholder="Search invoices..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            InputProps={{ startAdornment: <InputAdornment position="start"><Search sx={{ color: 'text.secondary', fontSize: 18 }} /></InputAdornment> }}
+            sx={{ flex: { xs: '1 1 100%', sm: '1 1 240px' }, minWidth: { xs: '100%', sm: 220 } }}
+          />
+          <TextField
+            select
+            size="small"
+            value={statusFilter}
+            SelectProps={{ displayEmpty: true }}
+            onChange={(e) => { soundFX.playClick(); setStatusFilter(e.target.value); }}
+            sx={{ flex: { xs: '1 1 100%', sm: '0 0 170px' }, minWidth: { xs: '100%', sm: 160 } }}
+          >
             <MenuItem value="All">All Status</MenuItem>
             <MenuItem value="Draft">Draft</MenuItem>
             <MenuItem value="Scheduled">Scheduled</MenuItem>
@@ -567,50 +580,114 @@ const InvoicePage = () => {
         </Card>
       )}
 
-      {/* Invoices Table */}
+      {/* Invoices List (Mobile Cards + Desktop Table) */}
       <Card>
         {loading ? (
-          <Box sx={{ p: 4 }}><LinearProgress sx={{ mb: 2, borderRadius: 2 }} />{[1, 2, 3, 4, 5].map((i) => (<Skeleton key={i} variant="text" height={60} />))}</Box>
+          <Box sx={{ p: 3 }}><LinearProgress sx={{ mb: 2, borderRadius: 2 }} />{[1, 2, 3, 4].map((i) => (<Skeleton key={i} variant="rounded" height={56} sx={{ mb: 1.5 }} />))}</Box>
+        ) : filteredInvoices.length === 0 ? (
+          <Box className={isDark ? 'pattern-hatch-dark' : 'pattern-hatch-light'} sx={{ textAlign: 'center', py: 8, px: 2 }}>
+            <ReceiptLong sx={{ fontSize: 40, color: 'text.disabled', mb: 1 }} />
+            <Typography variant="h6" sx={{ color: 'text.secondary', mb: 0.5 }}>No invoices found</Typography>
+            <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mb: 2 }}>Create your first invoice to start tracking payments.</Typography>
+            <Button variant="contained" startIcon={<Add />} onClick={() => { soundFX.playClick(); resetForm(); setIsEditing(false); setOpenCreate(true); }}>Create First Invoice</Button>
+          </Box>
         ) : (
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell padding="checkbox"><Checkbox checked={selectedInvoices.length === filteredInvoices.length && filteredInvoices.length > 0} indeterminate={selectedInvoices.length > 0 && selectedInvoices.length < filteredInvoices.length} onChange={handleSelectAll} /></TableCell>
-                  <TableCell>Invoice #</TableCell><TableCell>Client</TableCell><TableCell>Issue Date</TableCell>
-                  <TableCell>Due Date</TableCell><TableCell>Amount</TableCell><TableCell>Payment</TableCell>
-                  <TableCell>Status</TableCell><TableCell align="right">Actions</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {filteredInvoices.length === 0 ? (
-                  <TableRow><TableCell colSpan={9} align="center" sx={{ py: 6 }}><ReceiptLong sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} /><Typography variant="h6" sx={{ color: 'text.secondary' }}>No invoices found</Typography><Button variant="contained" startIcon={<Add />} onClick={() => { resetForm(); setIsEditing(false); setOpenCreate(true); }} sx={{ mt: 2, textTransform: 'none' }}>Create First Invoice</Button></TableCell></TableRow>
-                ) : (
-                  filteredInvoices.map((invoice) => (
+          <>
+            {/* Mobile / Tablet Card View */}
+            <Box sx={{ display: { xs: 'flex', md: 'none' }, flexDirection: 'column', divideY: 1 }}>
+              {filteredInvoices.map((invoice, idx) => (
+                <Box
+                  key={invoice._id}
+                  onClick={() => navigate('/invoices/' + invoice._id)}
+                  sx={{
+                    p: 2,
+                    borderTop: idx > 0 ? '1px solid' : 'none',
+                    borderColor: 'divider',
+                    cursor: 'pointer',
+                    '&:hover': { bgcolor: 'action.hover' },
+                  }}
+                >
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Checkbox
+                        size="small"
+                        checked={selectedInvoices.includes(invoice._id)}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={() => handleSelectOne(invoice._id)}
+                        sx={{ p: 0.25 }}
+                      />
+                      <Typography sx={{ fontFamily: MONO, fontSize: '0.85rem', fontWeight: 500, color: 'text.primary' }}>
+                        {invoice.invoiceNumber}
+                      </Typography>
+                    </Box>
+                    <Chip label={invoice.status} size="small" sx={getStatusChipStyle(invoice.status)} />
+                  </Box>
+
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1 }}>
+                    <Typography variant="body2" fontWeight={500} color="text.primary" noWrap sx={{ maxWidth: '60%' }}>
+                      {invoice.client?.name || 'Unknown'}
+                    </Typography>
+                    <Typography sx={{ fontFamily: MONO, fontSize: '0.95rem', fontWeight: 500, color: 'text.primary' }}>
+                      {formatCurrency(invoice.grandTotal)}
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Typography sx={{ fontFamily: MONO, fontSize: '0.7rem', color: 'text.secondary' }}>
+                      Due {new Date(invoice.dueDate).toLocaleDateString()}
+                    </Typography>
+                    <Box sx={{ display: 'flex', gap: 0.5 }} onClick={(e) => e.stopPropagation()}>
+                      <IconButton size="small" onClick={() => handleDownloadPDF(invoice)} aria-label="Download PDF"><PictureAsPdf sx={{ fontSize: 17, color: 'error.main' }} /></IconButton>
+                      {invoice.status === 'Draft' && (
+                        <IconButton size="small" onClick={() => handleUpdateStatus(invoice._id, 'Sent')} aria-label="Send"><Send sx={{ fontSize: 17, color: 'success.main' }} /></IconButton>
+                      )}
+                      {invoice.status === 'Sent' && (
+                        <IconButton size="small" onClick={(e) => { e.stopPropagation(); setMarkPaidInvoice(invoice); setMarkPaidMethod(''); setMarkPaidTransactionId(''); setOpenMarkPaid(true); }} aria-label="Mark paid"><CheckCircle sx={{ fontSize: 17, color: 'success.main' }} /></IconButton>
+                      )}
+                      <IconButton size="small" onClick={() => { setSelectedInvoice(invoice); setOpenDelete(true); }} aria-label="Delete"><Delete sx={{ fontSize: 17, color: 'error.main' }} /></IconButton>
+                    </Box>
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+
+            {/* Desktop Table View */}
+            <TableContainer sx={{ display: { xs: 'none', md: 'block' }, border: 'none', overflowX: 'auto' }}>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell padding="checkbox"><Checkbox checked={selectedInvoices.length === filteredInvoices.length && filteredInvoices.length > 0} indeterminate={selectedInvoices.length > 0 && selectedInvoices.length < filteredInvoices.length} onChange={handleSelectAll} /></TableCell>
+                    <TableCell>Invoice #</TableCell><TableCell>Client</TableCell><TableCell>Issue Date</TableCell>
+                    <TableCell>Due Date</TableCell><TableCell>Amount</TableCell><TableCell>Payment</TableCell>
+                    <TableCell>Status</TableCell><TableCell align="right">Actions</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {filteredInvoices.map((invoice) => (
                     <TableRow key={invoice._id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate('/invoices/' + invoice._id)}>
                       <TableCell padding="checkbox" onClick={(e) => e.stopPropagation()}><Checkbox checked={selectedInvoices.includes(invoice._id)} onChange={() => handleSelectOne(invoice._id)} /></TableCell>
-                      <TableCell><Typography variant="body2" fontWeight={600} color="text.primary">{invoice.invoiceNumber}</Typography></TableCell>
-                      <TableCell><Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><Avatar sx={{ width: 32, height: 32, bgcolor: 'primary.main', fontSize: '0.85rem' }}>{invoice.client?.name?.charAt(0) || 'C'}</Avatar><Typography variant="body2" color="text.primary">{invoice.client?.name || 'Unknown'}</Typography></Box></TableCell>
-                      <TableCell><Typography variant="body2" color="text.secondary">{new Date(invoice.issueDate).toLocaleDateString()}</Typography></TableCell>
-                      <TableCell><Typography variant="body2" color="text.secondary">{new Date(invoice.dueDate).toLocaleDateString()}</Typography></TableCell>
-                      <TableCell><Typography variant="body2" fontWeight={600} color="text.primary">{formatCurrency(invoice.grandTotal)}</Typography></TableCell>
-                      <TableCell>{invoice.paymentMethod ? (<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}><Box sx={{ color: paymentMethods.find(p => p.value === invoice.paymentMethod)?.color || '#757575' }}>{getPaymentMethodIcon(invoice.paymentMethod)}</Box><Typography variant="caption">{getPaymentMethodLabel(invoice.paymentMethod)}</Typography></Box>) : (<Typography variant="caption" color="text.disabled">-</Typography>)}</TableCell>
+                      <TableCell><Typography sx={{ fontFamily: MONO, fontSize: '0.82rem', fontWeight: 500, color: 'text.primary' }}>{invoice.invoiceNumber}</Typography></TableCell>
+                      <TableCell><Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><Avatar sx={{ width: 30, height: 30, fontSize: '0.8rem' }}>{invoice.client?.name?.charAt(0) || 'C'}</Avatar><Typography variant="body2" color="text.primary">{invoice.client?.name || 'Unknown'}</Typography></Box></TableCell>
+                      <TableCell><Typography sx={{ fontFamily: MONO, fontSize: '0.78rem', color: 'text.secondary' }}>{new Date(invoice.issueDate).toLocaleDateString()}</Typography></TableCell>
+                      <TableCell><Typography sx={{ fontFamily: MONO, fontSize: '0.78rem', color: 'text.secondary' }}>{new Date(invoice.dueDate).toLocaleDateString()}</Typography></TableCell>
+                      <TableCell><Typography sx={{ fontFamily: MONO, fontSize: '0.85rem', fontWeight: 500, color: 'text.primary' }}>{formatCurrency(invoice.grandTotal)}</Typography></TableCell>
+                      <TableCell>{invoice.paymentMethod ? (<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}><Box sx={{ color: paymentMethods.find(p => p.value === invoice.paymentMethod)?.color || '#757575', display: 'flex' }}>{getPaymentMethodIcon(invoice.paymentMethod)}</Box><Typography variant="caption">{getPaymentMethodLabel(invoice.paymentMethod)}</Typography></Box>) : (<Typography variant="caption" color="text.disabled">—</Typography>)}</TableCell>
                       <TableCell><Chip label={invoice.status} size="small" sx={getStatusChipStyle(invoice.status)} /></TableCell>
                       <TableCell align="right">
                         <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }} onClick={(e) => e.stopPropagation()}>
-                          <Tooltip title="Download PDF"><IconButton size="small" onClick={() => handleDownloadPDF(invoice)}><PictureAsPdf sx={{ fontSize: 18, color: '#F44336' }} /></IconButton></Tooltip>
-                          {invoice.status === 'Draft' && (<><Tooltip title="Edit"><IconButton size="small" onClick={() => navigate('/invoices/' + invoice._id)}><Edit sx={{ fontSize: 18, color: '#2196F3' }} /></IconButton></Tooltip><Tooltip title="Send Now"><IconButton size="small" onClick={() => handleUpdateStatus(invoice._id, 'Sent')}><Send sx={{ fontSize: 18, color: '#4CAF50' }} /></IconButton></Tooltip><Tooltip title="Schedule Send"><IconButton size="small" onClick={() => { setScheduleInvoice(invoice); setOpenSchedule(true); }}><Schedule sx={{ fontSize: 18, color: '#FF9800' }} /></IconButton></Tooltip></>)}
-                          {invoice.status === 'Scheduled' && (<><Tooltip title="Send Now"><IconButton size="small" onClick={() => handleUpdateStatus(invoice._id, 'Sent')}><Send sx={{ fontSize: 18, color: '#4CAF50' }} /></IconButton></Tooltip><Tooltip title="Cancel Schedule"><IconButton size="small" onClick={() => invoiceAPI.cancelSchedule(invoice._id).then(() => fetchInvoices())}><EventBusy sx={{ fontSize: 18, color: '#F44336' }} /></IconButton></Tooltip></>)}
-                          {invoice.status === 'Sent' && (<Tooltip title="Mark as Paid"><IconButton size="small" onClick={(e) => { e.stopPropagation(); setMarkPaidInvoice(invoice); setMarkPaidMethod(''); setMarkPaidTransactionId(''); setOpenMarkPaid(true); }}><CheckCircle sx={{ fontSize: 18, color: '#4CAF50' }} /></IconButton></Tooltip>)}
+                          <Tooltip title="Download PDF"><IconButton size="small" onClick={() => handleDownloadPDF(invoice)}><PictureAsPdf sx={{ fontSize: 18, color: 'error.main' }} /></IconButton></Tooltip>
+                          {invoice.status === 'Draft' && (<><Tooltip title="Edit"><IconButton size="small" onClick={() => navigate('/invoices/' + invoice._id)}><Edit sx={{ fontSize: 18, color: 'text.secondary' }} /></IconButton></Tooltip><Tooltip title="Send Now"><IconButton size="small" onClick={() => handleUpdateStatus(invoice._id, 'Sent')}><Send sx={{ fontSize: 18, color: 'success.main' }} /></IconButton></Tooltip><Tooltip title="Schedule Send"><IconButton size="small" onClick={() => { setScheduleInvoice(invoice); setOpenSchedule(true); }}><Schedule sx={{ fontSize: 18, color: 'warning.main' }} /></IconButton></Tooltip></>)}
+                          {invoice.status === 'Scheduled' && (<><Tooltip title="Send Now"><IconButton size="small" onClick={() => handleUpdateStatus(invoice._id, 'Sent')}><Send sx={{ fontSize: 18, color: 'success.main' }} /></IconButton></Tooltip><Tooltip title="Cancel Schedule"><IconButton size="small" onClick={() => invoiceAPI.cancelSchedule(invoice._id).then(() => fetchInvoices())}><EventBusy sx={{ fontSize: 18, color: 'error.main' }} /></IconButton></Tooltip></>)}
+                          {invoice.status === 'Sent' && (<Tooltip title="Mark as Paid"><IconButton size="small" onClick={(e) => { e.stopPropagation(); setMarkPaidInvoice(invoice); setMarkPaidMethod(''); setMarkPaidTransactionId(''); setOpenMarkPaid(true); }}><CheckCircle sx={{ fontSize: 18, color: 'success.main' }} /></IconButton></Tooltip>)}
                           <Tooltip title="Delete"><IconButton size="small" onClick={() => { setSelectedInvoice(invoice); setOpenDelete(true); }}><Delete sx={{ fontSize: 18, color: 'error.main' }} /></IconButton></Tooltip>
                         </Box>
                       </TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </>
         )}
       </Card>
 

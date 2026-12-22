@@ -157,6 +157,8 @@ const EmailPage = () => {
       <Tabs
         value={activeTab}
         onChange={(e, v) => { soundFX.playClick(); setActiveTab(v); }}
+        variant="scrollable"
+        scrollButtons="auto"
         sx={{ mb: 3, borderBottom: '1px solid', borderColor: 'divider', '& .MuiTab-root': { textTransform: 'none', fontWeight: 500 } }}
       >
         <Tab icon={<HealthAndSafety />} iconPosition="start" label="SMTP Health" />
@@ -232,17 +234,32 @@ const EmailPage = () => {
       {activeTab === 1 && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <Card sx={{ mb: 3 }}>
-            <CardContent sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
-              <TextField size="small" placeholder="Search emails..." value={logsSearch} onChange={(e) => setLogsSearch(e.target.value)}
-                InputProps={{ startAdornment: <InputAdornment position="start"><Search sx={{ color: 'text.secondary' }} /></InputAdornment> }} sx={{ minWidth: 250 }} />
-              <TextField select size="small" value={logsFilter} onChange={(e) => { setLogsFilter(e.target.value); setLogsPage(1); }} sx={{ minWidth: 150 }}>
-                <MenuItem value="">All Status</MenuItem>
+            <CardContent sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
+              <TextField
+                size="small"
+                placeholder="Search emails..."
+                value={logsSearch}
+                onChange={(e) => setLogsSearch(e.target.value)}
+                InputProps={{ startAdornment: <InputAdornment position="start"><Search sx={{ color: 'text.secondary', fontSize: 18 }} /></InputAdornment> }}
+                sx={{ flex: { xs: '1 1 100%', sm: '1 1 240px' }, minWidth: { xs: '100%', sm: 220 } }}
+              />
+              <TextField
+                select
+                size="small"
+                value={logsFilter}
+                SelectProps={{ displayEmpty: true }}
+                onChange={(e) => { soundFX.playClick(); setLogsFilter(e.target.value); setLogsPage(1); }}
+                sx={{ flex: { xs: '1 1 100%', sm: '0 0 160px' }, minWidth: { xs: '100%', sm: 150 } }}
+              >
+                <MenuItem value="">All status</MenuItem>
                 <MenuItem value="sent">Sent</MenuItem>
                 <MenuItem value="delivered">Delivered</MenuItem>
                 <MenuItem value="failed">Failed</MenuItem>
                 <MenuItem value="bounced">Bounced</MenuItem>
               </TextField>
-              <Button variant="contained" onClick={handleLogSearch} size="small" sx={{ textTransform: 'none' }}>Search</Button>
+              <Button variant="contained" onClick={handleLogSearch} size="small" sx={{ width: { xs: '100%', sm: 'auto' }, height: 40 }}>
+                Search
+              </Button>
             </CardContent>
           </Card>
 
@@ -264,7 +281,38 @@ const EmailPage = () => {
 
           <Card>
             {logsLoading ? <LinearProgress /> : null}
-            <TableContainer>
+            {/* Mobile Card View */}
+            <Box sx={{ display: { xs: 'flex', md: 'none' }, flexDirection: 'column' }}>
+              {logs.map((log, idx) => (
+                <Box
+                  key={log._id}
+                  onClick={() => openLog(log)}
+                  sx={{
+                    p: 2,
+                    borderTop: idx > 0 ? '1px solid' : 'none',
+                    borderColor: 'divider',
+                    cursor: 'pointer',
+                    '&:hover': { bgcolor: 'action.hover' },
+                  }}
+                >
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      {getStatusIcon(log.status)}
+                      <Typography variant="body2" fontWeight={500} noWrap sx={{ maxWidth: 200 }}>{log.to}</Typography>
+                    </Box>
+                    <Chip label={log.emailType} size="small" sx={{ fontSize: '0.65rem' }} />
+                  </Box>
+                  <Typography variant="body2" color="text.secondary" noWrap sx={{ mb: 0.5 }}>{log.subject}</Typography>
+                  <Typography variant="caption" color="text.disabled">{new Date(log.createdAt).toLocaleString()}</Typography>
+                </Box>
+              ))}
+              {logs.length === 0 && (
+                <Box sx={{ py: 5, textAlign: 'center' }}><Typography color="text.secondary">No email logs found</Typography></Box>
+              )}
+            </Box>
+
+            {/* Desktop Table View */}
+            <TableContainer sx={{ display: { xs: 'none', md: 'block' }, border: 'none', overflowX: 'auto' }}>
               <Table size="small">
                 <TableHead>
                   <TableRow>
