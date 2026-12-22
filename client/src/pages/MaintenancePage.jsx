@@ -17,6 +17,7 @@ const MaintenancePage = () => {
     title: 'Scheduled Maintenance — LIA Cloud Invoicing',
     description: 'LIA Cloud Invoicing is undergoing scheduled maintenance and will be back shortly.',
     path: '/maintenance',
+    noIndex: true,
   });
 
   return (

@@ -31,6 +31,7 @@ const SiteAdminLogin = () => {
     title: 'Admin Sign In — LIA Cloud Invoicing',
     description: 'Restricted administrative access for LIA Cloud Invoicing.',
     path: '/zeozeap-admin/login',
+    noIndex: true,
   });
 
   const isRecaptchaConfigured = RECAPTCHA_SITE_KEY && RECAPTCHA_SITE_KEY.length > 30;

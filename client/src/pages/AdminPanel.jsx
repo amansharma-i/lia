@@ -23,9 +23,16 @@ import { useThemeContext } from '../contexts/ThemeContext';
 import { TOKENS, MONO } from '../theme/liaTheme';
 import { soundFX } from '../utils/soundEffects';
 import SoundToggle from '../components/common/SoundToggle';
+import useSEO from '../hooks/useSEO';
 import { DarkModeOutlined, LightModeOutlined } from '@mui/icons-material';
 
 const SiteAdminPanel = () => {
+  useSEO({
+    title: 'Admin Console — LIA Cloud Invoicing',
+    description: 'Restricted administrative console for LIA Cloud Invoicing.',
+    path: '/zeozeap-admin',
+    noIndex: true,
+  });
   const navigate = useNavigate();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';

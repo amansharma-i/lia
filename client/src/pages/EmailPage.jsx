@@ -17,8 +17,14 @@ import { motion } from 'framer-motion';
 import { emailAPI } from '../services/api';
 import AppPageHeader from '../components/common/AppPageHeader';
 import { soundFX } from '../utils/soundEffects';
+import useSEO from '../hooks/useSEO';
 
 const EmailPage = () => {
+  useSEO({
+    title: 'Email & Deliverability',
+    description: 'Monitor SMTP health, email dispatch logs, and custom sending domains in LIA Cloud Invoicing.',
+    path: '/email',
+  });
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const [activeTab, setActiveTab] = useState(0);

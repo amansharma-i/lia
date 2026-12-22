@@ -1,6 +1,8 @@
 {
+  "id": "/",
   "short_name": "LIA",
-  "name": "Lia Invoice Systems",
+  "name": "LIA Cloud Invoicing",
+  "description": "Free modern cloud invoicing, structured PDF billing, multi-rail payment tracking, and receivables analytics.",
   "icons": [
     {
       "src": "favicon.ico",
@@ -10,16 +12,53 @@
     {
       "src": "logo192.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any maskable"
     },
     {
       "src": "logo512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any maskable"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "orientation": "any",
+  "theme_color": "#E85D3A",
+  "background_color": "#0A0A0C",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["business", "finance", "productivity"],
+  "shortcuts": [
+    {
+      "name": "New Invoice",
+      "short_name": "New Invoice",
+      "description": "Create and dispatch a new PDF invoice",
+      "url": "/invoices/new",
+      "icons": [{ "src": "logo192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "description": "View revenue and receivables analytics",
+      "url": "/dashboard",
+      "icons": [{ "src": "logo192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Clients",
+      "short_name": "Clients",
+      "description": "Manage client directory and balances",
+      "url": "/clients",
+      "icons": [{ "src": "logo192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Settings",
+      "short_name": "Settings",
+      "description": "Configure branding, 2FA, and invoice templates",
+      "url": "/settings",
+      "icons": [{ "src": "logo192.png", "sizes": "192x192" }]
+    }
+  ]
 }

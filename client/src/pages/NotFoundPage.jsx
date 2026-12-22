@@ -20,6 +20,7 @@ const NotFoundPage = () => {
     title: '404 — Page Not Found | LIA Cloud Invoicing',
     description: 'The requested page could not be found on LIA Cloud Invoicing.',
     path: '/404',
+    noIndex: true,
   });
 
   return (

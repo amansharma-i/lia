@@ -14,8 +14,14 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
 import AppPageHeader from '../components/common/AppPageHeader';
+import useSEO from '../hooks/useSEO';
 
 const FeedbackPage = () => {
+  useSEO({
+    title: 'Feedback & Support',
+    description: 'Submit bug reports, feature requests, and product feedback to the LIA Cloud Invoicing team.',
+    path: '/feedback',
+  });
   const navigate = useNavigate();
   const location = useLocation();
   const theme = useTheme();

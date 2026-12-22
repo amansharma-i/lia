@@ -26,6 +26,7 @@ import InvoicePreviewModal from '../components/forms/InvoicePreviewModal';
 import AppPageHeader from '../components/common/AppPageHeader';
 import { MONO } from '../theme/liaTheme';
 import { soundFX } from '../utils/soundEffects';
+import useSEO from '../hooks/useSEO';
 
 const statusColors = {
   Draft: { color: '#757575', bg: '#F5F5F5', darkBg: 'rgba(117,117,117,0.15)' },
@@ -48,6 +49,11 @@ const paymentMethods = [
 ];
 
 const InvoicePage = () => {
+  useSEO({
+    title: 'Invoices',
+    description: 'Create, schedule, export PDF, and track multi-rail invoice payments in LIA Cloud Invoicing.',
+    path: '/invoices',
+  });
   const navigate = useNavigate();
   const { id } = useParams();
   const { user } = useAuth();

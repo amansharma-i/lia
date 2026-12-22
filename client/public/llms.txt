@@ -14,8 +14,11 @@
 ## Public Pages
 - Home: https://lia.zeap.lol/
 - Features: https://lia.zeap.lol/features
+- API & Architecture: https://lia.zeap.lol/api
 - About: https://lia.zeap.lol/about
 - Blog: https://lia.zeap.lol/blog
 - Contact: https://lia.zeap.lol/contact (zeozeap@gmail.com)
 - Privacy Policy: https://lia.zeap.lol/privacy
 - Terms of Service: https://lia.zeap.lol/terms
+- Cookie Preferences: https://lia.zeap.lol/cookies
+- Sitemap: https://lia.zeap.lol/sitemap.xml
