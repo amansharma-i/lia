@@ -1,0 +1,49 @@
+{
+  "app": {
+    "name": "LIA",
+    "subtitle": "Facturation Cloud",
+    "loading": "Chargement..."
+  },
+  "nav": {
+    "dashboard": "Tableau de Bord",
+    "invoices": "Factures",
+    "clients": "Clients",
+    "products": "Produits",
+    "notifications": "Notifications",
+    "activity": "Activité",
+    "email": "Email",
+    "settings": "Paramètres",
+    "newInvoice": "Nouvelle Facture",
+    "logout": "Déconnexion"
+  },
+  "auth": {
+    "signIn": "Se Connecter",
+    "signUp": "Créer un Compte",
+    "email": "Adresse Email",
+    "password": "Mot de Passe",
+    "forgotPassword": "Mot de passe oublié ?",
+    "staySignedIn": "Rester connecté"
+  },
+  "dashboard": {
+    "title": "Tableau de Bord Financier",
+    "totalRevenue": "Revenus Totaux",
+    "outstanding": "En Attente",
+    "totalInvoices": "Total Factures",
+    "activeClients": "Clients Actifs"
+  },
+  "invoices": {
+    "title": "Factures",
+    "newInvoice": "Nouvelle Facture",
+    "draft": "Brouillon",
+    "sent": "Envoyée",
+    "paid": "Payée",
+    "overdue": "En Retard"
+  },
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer"
+  }
+}

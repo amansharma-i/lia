@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "LIA",
+    "subtitle": "Facturación en la Nube",
+    "loading": "Cargando..."
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "invoices": "Facturas",
+    "clients": "Clientes",
+    "products": "Productos",
+    "notifications": "Notificaciones",
+    "activity": "Actividad",
+    "email": "Correo",
+    "settings": "Configuración",
+    "search": "Buscar facturas, clientes...",
+    "newInvoice": "Nueva Factura",
+    "logout": "Cerrar Sesión",
+    "profile": "Configuración de Perfil",
+    "company": "Detalles de la Empresa"
+  },
+  "auth": {
+    "signIn": "Iniciar Sesión",
+    "signUp": "Crear Cuenta",
+    "email": "Correo Electrónico",
+    "password": "Contraseña",
+    "forgotPassword": "¿Olvidó su contraseña?",
+    "staySignedIn": "Mantener sesión iniciada",
+    "noAccount": "¿No tiene cuenta?",
+    "hasAccount": "¿Ya tiene cuenta?",
+    "sendCode": "Enviar Código",
+    "verifyCode": "Verificar e Iniciar Sesión"
+  },
+  "dashboard": {
+    "title": "Panel Financiero",
+    "subtitle": "Resumen del rendimiento empresarial",
+    "totalRevenue": "Ingresos Totales",
+    "outstanding": "Pendiente",
+    "totalInvoices": "Facturas Totales",
+    "activeClients": "Clientes Activos"
+  },
+  "invoices": {
+    "title": "Facturas",
+    "subtitle": "Gestionar todas las facturas",
+    "newInvoice": "Nueva Factura",
+    "draft": "Borrador",
+    "sent": "Enviada",
+    "paid": "Pagada",
+    "overdue": "Vencida",
+    "cancelled": "Cancelada"
+  },
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "search": "Buscar"
+  }
+}

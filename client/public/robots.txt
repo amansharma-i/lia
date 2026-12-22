@@ -1,0 +1,15 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /invoices
+Disallow: /clients
+Disallow: /products
+Disallow: /settings
+Disallow: /activity
+Disallow: /email
+Disallow: /notifications
+Disallow: /feedback
+Disallow: /zeozeap-admin
+
+Sitemap: https://lia.zeap.lol/sitemap.xml

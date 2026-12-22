@@ -1,0 +1,21 @@
+# LIA Cloud Invoicing
+
+> Free cloud invoicing platform for independent contractors, studios, and modern businesses.
+
+## Core Capabilities
+- Structured invoice creation with line items, tax rates, discounts, and 3 PDF templates
+- Print-ready PDF generation with verification barcodes for settled invoices
+- Direct SMTP email delivery with PDF attachments and scheduled dispatch
+- Multi-rail payment tracking (Stripe, PayPal, UPI, Razorpay, Bank Transfer, Crypto)
+- Receivables analytics, aging buckets, and interactive cashflow topology
+- TOTP Two-Factor Authentication (2FA), backup codes, and Google OAuth
+- Multi-currency and multi-language support (English, Spanish, French, Hindi)
+
+## Public Pages
+- Home: https://lia.zeap.lol/
+- Features: https://lia.zeap.lol/features
+- About: https://lia.zeap.lol/about
+- Blog: https://lia.zeap.lol/blog
+- Contact: https://lia.zeap.lol/contact (zeozeap@gmail.com)
+- Privacy Policy: https://lia.zeap.lol/privacy
+- Terms of Service: https://lia.zeap.lol/terms
