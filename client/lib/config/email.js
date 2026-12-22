@@ -8,8 +8,8 @@ if (process.env.RESEND_API_KEY) {
 }
 
 const addTrackingPixel = (html, trackingId) => {
-    const baseUrl = process.env.NODE_ENV === 'production' 
-        ? (process.env.API_URL || 'https://lia-api2.onrender.com')
+    const baseUrl = process.env.NODE_ENV === 'production'
+        ? (process.env.API_URL || process.env.CLIENT_URL || 'https://lia.zeap.lol')
         : 'http://localhost:5000';
     const trackingUrl = baseUrl + '/api/email/track/' + trackingId;
     const pixel = '<img src="' + trackingUrl + '" width="1" height="1" style="display:none;" alt="" />';
@@ -18,7 +18,7 @@ const addTrackingPixel = (html, trackingId) => {
 
 const sendEmail = async (options) => {
   const { to, subject, html, attachments, userId, emailType, metadata } = options;
-  const from = 'LIA Invoicing <onboarding@resend.dev>';
+  const from = options.from || process.env.EMAIL_FROM || 'LIA Cloud Invoicing <noreply@lia.zeap.lol>';
   const trackingId = new mongoose.Types.ObjectId().toString();
 
   if (resend) {

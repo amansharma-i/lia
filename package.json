@@ -4,7 +4,7 @@
   "private": true,
   "description": "LIA Cloud Invoicing — Unified Client & Serverless API for Vercel",
   "scripts": {
-    "vercel-build": "cd client && npm install && npm run build",
+    "vercel-build": "cd client && npm install --legacy-peer-deps && npm run build",
     "build": "cd client && npm run build",
     "start": "cd client && npm run server",
     "dev:server": "cd client && npm run server",
