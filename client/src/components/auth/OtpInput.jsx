@@ -29,7 +29,10 @@ const StyledOtpInput = styled(TextField, {
   shouldForwardProp: (prop) =>
     prop !== 'isSuccess' && prop !== 'isError' && prop !== 'isShaking',
 })(({ theme, isSuccess, isError, isShaking }) => ({
-  width: 56,
+  width: 52,
+  [theme.breakpoints.down('sm')]: {
+    width: 40,
+  },
   '& .MuiOutlinedInput-root': {
     borderRadius: 12,
     transition: 'all 0.3s ease',
@@ -68,6 +71,10 @@ const StyledOtpInput = styled(TextField, {
     fontSize: '1.4rem',
     fontWeight: 700,
     padding: '14px 0',
+    [theme.breakpoints.down('sm')]: {
+      fontSize: '1.15rem',
+      padding: '10px 0',
+    },
     color: isSuccess
       ? '#4CAF50'
       : isError
@@ -322,7 +329,7 @@ const OtpInput = ({
         onPaste={handlePaste}
         sx={{
           display: 'flex',
-          gap: { xs: 1, sm: 1.5 },
+          gap: { xs: 0.75, sm: 1.5 },
           justifyContent: 'center',
           alignItems: 'center',
         }}

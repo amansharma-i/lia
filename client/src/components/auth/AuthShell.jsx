@@ -24,6 +24,8 @@ const AuthShell = ({ children, stage = 'Identity', caption = 'Encrypted workspac
       className="pattern-grain"
       sx={{
         minHeight: '100vh',
+        width: '100%',
+        overflowX: 'hidden',
         display: 'flex',
         bgcolor: t.bg,
         color: t.textPrimary,
@@ -143,14 +145,15 @@ const AuthShell = ({ children, stage = 'Identity', caption = 'Encrypted workspac
       <Box
         sx={{
           flex: 1,
+          minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          p: { xs: 2.5, sm: 4, md: 6 },
+          p: { xs: 2, sm: 4, md: 6 },
           position: 'relative',
         }}
       >
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
           <Box
             onClick={() => {
               soundFX.playClick();
@@ -158,9 +161,20 @@ const AuthShell = ({ children, stage = 'Identity', caption = 'Encrypted workspac
             }}
             sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', cursor: 'pointer' }}
           >
-            <Box component="img" src="/logo.png" alt="LIA" sx={{ height: 42, width: 'auto', objectFit: 'contain' }} />
+            <Box component="img" src="/logo.png" alt="LIA" sx={{ height: { xs: 36, sm: 42 }, width: 'auto', objectFit: 'contain' }} />
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto' }}>
+            <Button
+              size="small"
+              startIcon={<ArrowBack sx={{ fontSize: 15 }} />}
+              onClick={() => {
+                soundFX.playClick();
+                navigate('/');
+              }}
+              sx={{ display: { xs: 'inline-flex', md: 'none' }, color: t.textSecondary, textTransform: 'none', minWidth: 'auto', px: 1 }}
+            >
+              Home
+            </Button>
             <SoundToggle />
             <IconButton
               onClick={() => {
@@ -176,7 +190,7 @@ const AuthShell = ({ children, stage = 'Identity', caption = 'Encrypted workspac
           </Box>
         </Box>
 
-        <Box sx={{ width: '100%', maxWidth: 420, mx: 'auto', my: 'auto', py: 4 }}>
+        <Box sx={{ width: '100%', maxWidth: 420, mx: 'auto', my: 'auto', py: { xs: 2.5, sm: 4 } }}>
           {children}
         </Box>
 

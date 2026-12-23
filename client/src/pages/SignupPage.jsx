@@ -3,7 +3,7 @@ import { useNavigate, Link, useLocation } from 'react-router-dom';
 import {
   Box, Card, TextField, Button, Typography, InputAdornment,
   IconButton, Alert, CircularProgress, Checkbox, FormControlLabel,
-  Divider, useTheme,
+  Divider, useTheme, useMediaQuery,
 } from '@mui/material';
 import {
   EmailOutlined, LockOutlined, ArrowForward, BusinessOutlined,
@@ -35,6 +35,7 @@ const SignupPage = () => {
   const location = useLocation();
   const redirectTo = location.state?.from || '/dashboard';
   const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const isDark = theme.palette.mode === 'dark';
   const t = isDark ? TOKENS.dark : TOKENS.light;
   const { setUser } = useAuth();
@@ -169,7 +170,7 @@ const SignupPage = () => {
           <Typography sx={{ fontFamily: MONO, fontSize: '0.75rem', color: t.accent, mb: 1 }}>
             {activeStep === 0 ? 'Step 01 · Account details' : 'Step 02 · Email verification'}
           </Typography>
-          <Typography variant="h2" sx={{ mb: 1, fontSize: '1.85rem', fontWeight: 500 }}>
+          <Typography variant="h2" sx={{ mb: 1, fontSize: { xs: '1.5rem', sm: '1.85rem' }, fontWeight: 500 }}>
             {activeStep === 0 ? 'Create your workspace' : 'Verify your email'}
           </Typography>
           <Typography variant="body2" sx={{ color: t.textSecondary, mb: 3 }}>
@@ -178,7 +179,7 @@ const SignupPage = () => {
               : `Enter the 6-digit code sent to ${formData.email}`}
           </Typography>
 
-          <Card sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+          <Card sx={{ p: { xs: 2, sm: 3.5 } }}>
             {error && <Alert severity="error" sx={{ mb: 2.5 }}>{error}</Alert>}
             {success && !error && <Alert severity="success" sx={{ mb: 2.5 }}>{success}</Alert>}
 
@@ -259,7 +260,18 @@ const SignupPage = () => {
                 />
 
                 {shouldRenderRecaptcha && (
-                  <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      width: '100%',
+                      overflow: 'hidden',
+                      '& > div': {
+                        transform: { xs: 'scale(0.85)', sm: 'none' },
+                        transformOrigin: 'center',
+                      },
+                    }}
+                  >
                     <ReCAPTCHA
                       ref={recaptchaRef}
                       sitekey={RECAPTCHA_SITE_KEY}
@@ -287,13 +299,13 @@ const SignupPage = () => {
                     <Divider sx={{ my: 0.5 }}>
                       <Typography variant="caption" sx={{ color: t.textMuted }}>or</Typography>
                     </Divider>
-                    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', overflow: 'hidden' }}>
                       <GoogleLogin
                         onSuccess={handleGoogleSuccess}
                         onError={() => setError('Google signup failed')}
                         theme={isDark ? 'filled_black' : 'outline'}
                         shape="rectangular"
-                        width="340"
+                        width={isMobile ? '250' : '340'}
                       />
                     </Box>
                   </>

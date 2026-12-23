@@ -3,11 +3,11 @@ import { useNavigate, Link, useLocation } from 'react-router-dom';
 import {
   Box, Card, TextField, Button, Typography, InputAdornment,
   IconButton, Alert, CircularProgress, Divider, Tabs, Tab,
-  Checkbox, FormControlLabel, Dialog, DialogTitle, DialogContent, useTheme,
+  Checkbox, FormControlLabel, Dialog, DialogTitle, DialogContent, useTheme, useMediaQuery,
 } from '@mui/material';
 import {
   EmailOutlined, LockOutlined, VisibilityOutlined, VisibilityOffOutlined,
-  ArrowForward, ArrowBack, RefreshOutlined,
+  ArrowForward, ArrowBack, RefreshOutlined, CloseOutlined,
 } from '@mui/icons-material';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -34,6 +34,7 @@ const LoginPage = () => {
   const location = useLocation();
   const redirectTo = location.state?.from || '/dashboard';
   const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const isDark = theme.palette.mode === 'dark';
   const t = isDark ? TOKENS.dark : TOKENS.light;
   const { isAuthenticated, setUser } = useAuth();
@@ -296,14 +297,14 @@ const LoginPage = () => {
           <Typography sx={{ fontFamily: MONO, fontSize: '0.75rem', color: t.accent, mb: 1 }}>
             Authentication
           </Typography>
-          <Typography variant="h2" sx={{ mb: 1, fontSize: '1.85rem', fontWeight: 500 }}>
+          <Typography variant="h2" sx={{ mb: 1, fontSize: { xs: '1.5rem', sm: '1.85rem' }, fontWeight: 500 }}>
             Sign in to LIA
           </Typography>
           <Typography variant="body2" sx={{ color: t.textSecondary, mb: 3 }}>
             Access your invoices, clients, and receivables ledger.
           </Typography>
 
-          <Card sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+          <Card sx={{ p: { xs: 2, sm: 3.5 } }}>
             <Tabs
               value={authTab}
               onChange={(_, v) => {
@@ -380,7 +381,7 @@ const LoginPage = () => {
                     }}
                   />
 
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
                     <FormControlLabel
                       control={
                         <Checkbox
@@ -462,7 +463,7 @@ const LoginPage = () => {
                         onComplete={handleVerifyOTP}
                         disabled={loading}
                       />
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
                         <Button
                           size="small"
                           startIcon={<ArrowBack sx={{ fontSize: 15 }} />}
@@ -492,13 +493,13 @@ const LoginPage = () => {
                 <Divider sx={{ my: 2.5 }}>
                   <Typography variant="caption" sx={{ color: t.textMuted }}>or</Typography>
                 </Divider>
-                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', overflow: 'hidden' }}>
                   <GoogleLogin
                     onSuccess={handleGoogleSuccess}
                     onError={() => setError('Google sign-in failed')}
                     theme={isDark ? 'filled_black' : 'outline'}
                     shape="rectangular"
-                    width="340"
+                    width={isMobile ? '250' : '340'}
                   />
                 </Box>
               </>
@@ -518,14 +519,52 @@ const LoginPage = () => {
         </motion.div>
 
         {/* Forgot Password Dialog */}
-        <Dialog open={showForgotPassword} onClose={() => setShowForgotPassword(false)} maxWidth="xs" fullWidth>
-          <DialogTitle>Reset password</DialogTitle>
-          <DialogContent>
+        <Dialog
+          open={showForgotPassword}
+          onClose={() => setShowForgotPassword(false)}
+          maxWidth="xs"
+          fullWidth
+          PaperProps={{
+            sx: {
+              mx: { xs: 1.5, sm: 2 },
+              width: '100%',
+              bgcolor: t.card,
+              backgroundImage: 'none',
+              border: `1px solid ${t.hairline}`,
+              borderRadius: 2.5,
+            },
+          }}
+        >
+          <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', pb: 1 }}>
+            <Box>
+              <Typography sx={{ fontFamily: MONO, fontSize: '0.68rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: t.accent, mb: 0.25 }}>
+                Account recovery
+              </Typography>
+              <Typography variant="h6" fontWeight={600}>
+                Reset password
+              </Typography>
+            </Box>
+            <IconButton
+              size="small"
+              onClick={() => {
+                soundFX.playClick();
+                setShowForgotPassword(false);
+              }}
+              aria-label="Close reset password dialog"
+              sx={{ color: t.textSecondary }}
+            >
+              <CloseOutlined fontSize="small" />
+            </IconButton>
+          </DialogTitle>
+          <DialogContent sx={{ pt: 1.5 }}>
             {forgotError && <Alert severity="error" sx={{ mb: 2 }}>{forgotError}</Alert>}
             {forgotSuccess && <Alert severity="success" sx={{ mb: 2 }}>{forgotSuccess}</Alert>}
 
             {forgotStep === 0 ? (
               <Box component="form" onSubmit={handleForgotSendOTP} sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+                <Typography variant="body2" sx={{ color: t.textSecondary }}>
+                  Enter your account email and we will send a 6-digit reset code.
+                </Typography>
                 <TextField
                   fullWidth
                   label="Account email"
@@ -533,7 +572,7 @@ const LoginPage = () => {
                   value={forgotEmail}
                   onChange={(e) => setForgotEmail(e.target.value)}
                 />
-                <Button type="submit" variant="contained" disabled={forgotLoading}>
+                <Button type="submit" variant="contained" size="large" disabled={forgotLoading} fullWidth>
                   {forgotLoading ? 'Sending...' : 'Send reset code'}
                 </Button>
               </Box>
@@ -544,6 +583,7 @@ const LoginPage = () => {
                   label="6-digit reset code"
                   value={forgotOtp}
                   onChange={(e) => setForgotOtp(e.target.value)}
+                  inputProps={{ inputMode: 'numeric', maxLength: 6 }}
                 />
                 <TextField
                   fullWidth
@@ -552,9 +592,24 @@ const LoginPage = () => {
                   value={forgotNewPassword}
                   onChange={(e) => setForgotNewPassword(e.target.value)}
                 />
-                <Button type="submit" variant="contained" disabled={forgotLoading}>
-                  {forgotLoading ? 'Updating...' : 'Update password'}
-                </Button>
+                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                  <Button
+                    type="button"
+                    variant="outlined"
+                    onClick={() => {
+                      soundFX.playClick();
+                      setForgotStep(0);
+                      setForgotError('');
+                      setForgotSuccess('');
+                    }}
+                    sx={{ flex: { xs: '1 1 100%', sm: '0 0 auto' }, borderColor: t.hairlineStrong, color: t.textSecondary }}
+                  >
+                    Back
+                  </Button>
+                  <Button type="submit" variant="contained" size="large" disabled={forgotLoading} sx={{ flex: 1 }}>
+                    {forgotLoading ? 'Updating...' : 'Update password'}
+                  </Button>
+                </Box>
               </Box>
             )}
           </DialogContent>
